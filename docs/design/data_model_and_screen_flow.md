@@ -47,7 +47,8 @@ erDiagram
         uuid id PK
         uuid user_id FK
         string session_token UK "HttpOnly Cookie の値"
-        timestamptz expires_at
+        timestamptz expires_at "スライディング期限(活動で延長)"
+        timestamptz created_at "絶対期限の判定用。延長しない"
     }
 
     Habit {
@@ -143,7 +144,7 @@ erDiagram
 | テーブル | 制約 / インデックス | 目的 |
 |---|---|---|
 | Account | UNIQUE(`provider`, `provider_account_id`) | Google の `sub` で本人を一意識別(メール変更・再利用対策) |
-| Session | UNIQUE(`session_token`)、INDEX(`expires_at`) | セッション検証、期限切れ掃除 |
+| Session | UNIQUE(`session_token`)、INDEX(`expires_at`) | セッション検証、期限切れ掃除。`created_at` から一定期間(例: 14日)を超えたセッションは、`expires_at` が残っていても無効とし再ログインを求める(Google アカウント停止の検知漏れ対策) |
 | Habit | INDEX(`user_id`, `archived_at`) | 習慣一覧(有効/アーカイブ) |
 | HabitLog | **UNIQUE(`habit_id`, `log_date`)** | 重複記録防止・冪等 upsert(§4.2) |
 | HabitLog | INDEX(`log_date`) | 期間集計(`habit_id` 経由で Habit.user_id に絞る) |
