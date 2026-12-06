@@ -1,0 +1,12 @@
+services:
+  sandbox:
+    build: .
+    volumes:
+      # ホストの作業ディレクトリをコンテナの/workspaceにマウント
+      - .:/workspace
+    ports:
+      - '5173:5173'
+    # コンテナが起動し続けるように設定
+    tty: true
+    stdin_open: true
+
